@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddChatModal from "../../Components/Modals/AddChatModal";
+import axios from "axios";
+import { getAuthConfig } from "../../configs/authConfig";
 const users = [
   { id: 1, name: "Rohit" },
   { id: 2, name: "John" },
@@ -11,7 +13,24 @@ const Chat = () => {
   const [selectedUser, setSelectedUser] = useState(users[0]);
   const [showChat, setShowChat] = useState(false);
   const [addModal, setAddModal] = useState(false);
+  const [chats, setChats] = useState([]);
+  const currUser = JSON.parse(localStorage.getItem("userInfo"));
 
+  async function getChats() {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/api/chat/",
+        getAuthConfig(),
+      );
+      console.log(res.data.data[1]);
+      setChats(res.data.data);
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
+  useEffect(() => {
+    getChats();
+  }, []);
   return (
     <div className="container-fluid">
       <div className="row vh-100">
@@ -38,23 +57,27 @@ const Chat = () => {
               Add
             </span>
           </div>
-          {addModal && (
-            <AddChatModal onClose={()=>setAddModal(false)}/>
-          )}
+          {addModal && <AddChatModal onClose={() => setAddModal(false)} />}
 
-          {users.map((user) => (
-            <div
-              key={user.id}
-              className="p-3 border-bottom"
-              style={{ cursor: "pointer" }}
-              onClick={() => {
-                setSelectedUser(user);
-                setShowChat(true);
-              }}
-            >
-              <strong>{user.name}</strong>
-            </div>
-          ))}
+          {chats.map((chat) => {
+            const otherUser = chat.participants.find(
+              (participant) => participant._id !== currUser._id,
+            );
+
+            return (
+              <div
+                key={chat._id}
+                className="p-3 border-bottom"
+                style={{ cursor: "pointer" }}
+                onClick={() => {
+                  setSelectedUser(otherUser);
+                  setShowChat(true);
+                }}
+              >
+                <strong>{otherUser?.name}</strong>
+              </div>
+            );
+          })}
         </div>
 
         {/* Chat */}
@@ -75,7 +98,7 @@ const Chat = () => {
             <h5 className="mb-0">{selectedUser.name}</h5>
           </div>
 
-          <div  className="flex-grow-1 p-3" style={{ background: "#f8f9fa" }}>
+          <div className="flex-grow-1 p-3" style={{ background: "#f8f9fa" }}>
             <p>Hello 👋</p>
             <p>How are you?</p>
             <p>I'm fine.</p>

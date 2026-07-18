@@ -1,6 +1,6 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
-
+import { getAuthConfig } from "../../configs/authConfig";
 function UserCard({ name, email }) {
   return (
     <>
@@ -24,29 +24,41 @@ function UserCard({ name, email }) {
   );
 }
 
+
+
 const AddChatModal = ({ onClose }) => {
   const [search, setSearch] = useState("");
   const [data, setData] = useState([]);
   const [chatBtn, setChatBtn] = useState(true);
+  async function getUser() {
+    if (search != "") {
+      const res = await axios.post(
+        "http://localhost:5000/api/user/",
+        {
+          search,
+        },
+        getAuthConfig(),
+      );
+      setData(res.data.data);
+    } else {
+      setData([]);
+    }
+  }
 
   useEffect(() => {
-    async function getUser() {
-      if (search != "") {
-        const res = await axios.post("http://localhost:5000/api/user/", {
-          search,
-        });
-        setData(res.data.data);
-      } else {
-        setData([]);
-      }
-    }
     getUser();
   }, [search]);
+
   const handleStartChat = async () => {
-    const res = await axios.post("http://localhost:5000/api/chat/new", {
-      data: data[0],
-    });
-    if (res.data.success === false) {
+    const res = await axios.post(
+      "http://localhost:5000/api/chat/new",
+      {
+        data: data[0]._id,
+      },
+      getAuthConfig(),
+    );
+    console.log(res.data);
+    if (res.data.message === "Chat already exist") {
       alert("Chat already exist. can't create a new chat");
     } else {
       onClose();
@@ -98,6 +110,7 @@ const AddChatModal = ({ onClose }) => {
             {data.map((d) => {
               return (
                 <div
+                  key={d._id}
                   onClick={() => {
                     {
                       setSearch(d.email);
