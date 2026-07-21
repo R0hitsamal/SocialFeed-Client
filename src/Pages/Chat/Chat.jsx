@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
-import AddChatModal from "../../Components/Modals/AddChatModal";
 import axios from "axios";
+import AddChatModal from "../../Components/Modals/AddChatModal";
+import ChatSidebar from "../../Components/Chat/ChatSidebar";
+import ChatWindow from "../../Components/Chat/ChatWindow";
+import EmptyChat from "../../Components/Chat/EmptyChat";
 import { getAuthConfig } from "../../configs/authConfig";
-const users = [
-  { id: 1, name: "Rohit" },
-  { id: 2, name: "John" },
-  { id: 3, name: "Alice" },
-  { id: 4, name: "Sam" },
-];
+// import "../../Components/Chat/chat.css";
 
 const Chat = () => {
-  const [selectedUser, setSelectedUser] = useState(users[0]);
+  const [selectedUser, setSelectedUser] = useState();
   const [showChat, setShowChat] = useState(false);
   const [addModal, setAddModal] = useState(false);
   const [chats, setChats] = useState([]);
+  const [selectedChat, setSelectedChat] = useState();
+  const [messages, setMessages] = useState([]);
+  const [messageText, setMessageText] = useState("");
   const currUser = JSON.parse(localStorage.getItem("userInfo"));
 
   async function getChats() {
@@ -22,96 +23,101 @@ const Chat = () => {
         "http://localhost:5000/api/chat/",
         getAuthConfig(),
       );
-      console.log(res.data.data[1]);
       setChats(res.data.data);
     } catch (error) {
       console.log(error.message);
     }
   }
+
+  async function getMsg(chatId) {
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/api/message/${chatId}`,
+        getAuthConfig(),
+      );
+      setMessages(res.data.data);
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
+
+  const handleSelectChat = (chat, otherUser) => {
+    setSelectedChat(chat._id);
+    setSelectedUser(otherUser);
+    setShowChat(true);
+    getMsg(chat._id);
+  };
+
+  const handleSend = async (e) => {
+    e.preventDefault();
+    if (!selectedChat) {
+      alert("Please select a chat first");
+      return;
+    }
+    if (!messageText.trim()) return;
+
+    try {
+      const body = {
+        text: messageText,
+        receiver: selectedUser._id,
+      };
+      await axios.post(
+        `http://localhost:5000/api/message/${selectedChat}`,
+        body,
+        getAuthConfig(),
+      );
+      setMessageText("");
+      getMsg(selectedChat);
+      getChats();
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
   useEffect(() => {
     getChats();
   }, []);
-  return (
-    <div className="container-fluid">
-      <div className="row vh-100">
-        {/* Sidebar */}
 
+  return (
+    <div className="wa-app">
+      <div className="row g-0 h-100">
         <div
-          className={`col-md-4 col-lg-3 border-end p-0 ${
+          className={`col-md-4 col-lg-3 p-0 h-100 ${
             showChat ? "d-none d-md-block" : ""
           }`}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-            className="p-3 border-bottom"
-          >
-            <h4>Chats</h4>
-            <span
-              style={{ cursor: "pointer" }}
-              onClick={() => setAddModal(true)}
-            >
-              Add
-            </span>
-          </div>
-          {addModal && <AddChatModal onClose={() => setAddModal(false)} />}
-
-          {chats.map((chat) => {
-            const otherUser = chat.participants.find(
-              (participant) => participant._id !== currUser._id,
-            );
-
-            return (
-              <div
-                key={chat._id}
-                className="p-3 border-bottom"
-                style={{ cursor: "pointer" }}
-                onClick={() => {
-                  setSelectedUser(otherUser);
-                  setShowChat(true);
-                }}
-              >
-                <strong>{otherUser?.name}</strong>
-              </div>
-            );
-          })}
+          <ChatSidebar
+            chats={chats}
+            currUser={currUser}
+            selectedChatId={selectedChat}
+            onSelectChat={handleSelectChat}
+            onAddClick={() => setAddModal(true)}
+          />
         </div>
-
-        {/* Chat */}
 
         <div
-          className={`col-md-8 col-lg-9 p-0 ${
-            !showChat ? "d-none d-md-flex" : "d-flex"
-          } flex-column`}
+          className={`col-md-8 col-lg-9 p-0 h-100 ${
+            !showChat ? "d-none d-md-block" : ""
+          }`}
         >
-          <div className="border-bottom p-3 d-flex align-items-center">
-            <button
-              className="btn btn-light d-md-none me-3"
-              onClick={() => setShowChat(false)}
-            >
-              ←
-            </button>
-
-            <h5 className="mb-0">{selectedUser.name}</h5>
-          </div>
-
-          <div className="flex-grow-1 p-3" style={{ background: "#f8f9fa" }}>
-            <p>Hello 👋</p>
-            <p>How are you?</p>
-            <p>I'm fine.</p>
-          </div>
-
-          <div className="p-3 border-top">
-            <div className="input-group">
-              <input className="form-control" placeholder="Type a message..." />
-              <button className="btn btn-primary">Send</button>
-            </div>
-          </div>
+          {!selectedUser ? (
+            <EmptyChat />
+          ) : (
+            <ChatWindow
+              otherUser={selectedUser}
+              messages={messages}
+              currUserId={currUser._id}
+              inputValue={messageText}
+              onInputChange={setMessageText}
+              onSend={handleSend}
+              onBack={() => setShowChat(false)}
+              isOtherUserTyping="true"
+            />
+          )}
         </div>
       </div>
+
+      {addModal && <AddChatModal onClose={() => setAddModal(false)} />}
     </div>
   );
 };

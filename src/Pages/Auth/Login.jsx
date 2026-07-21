@@ -1,6 +1,9 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import AuthBrandPanel from "../../Components/Auth/Authbrandpanel";
+import AuthField from "../../Components/Auth/Authfield";
+// import "../../Components/Auth/auth.css";
 
 const Login = () => {
   const [data, setData] = useState({
@@ -8,6 +11,7 @@ const Login = () => {
     password: "",
   });
   const navigate = useNavigate();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -28,75 +32,54 @@ const Login = () => {
   };
 
   return (
-    <div
-      className="container-fluid vh-100 d-flex justify-content-center align-items-center"
-      style={{
-        background: "linear-gradient(135deg,#EEF2FF,#F8FAFC)",
-      }}
-    >
-      <div className="row w-100 justify-content-center">
-        <div className="col-lg-4 col-md-6 col-sm-10">
-          <div
-            className="card shadow-lg border-0 rounded-4 p-4"
-            style={{ backdropFilter: "blur(10px)" }}
-          >
-            <div className="text-center mb-4">
-              <i className="bi bi-person-circle fs-1 text-primary"></i>
-              <h2 className="fw-bold mt-2">Welcome Back</h2>
-              <p className="text-muted">Login to continue using SocialFeed</p>
-            </div>
+    <div className="sf-auth">
+      <div className="row g-0 sf-auth-row">
+        <AuthBrandPanel
+          title="Every conversation starts with hello."
+          subtitle="Log back in to pick up right where you left off — every chat, every photo, every reply waiting for you."
+          highlights={[
+            "Messages delivered instantly",
+            "Read receipts, always accurate",
+            "Your chats, synced everywhere",
+          ]}
+        />
+
+        <div className="col-lg-6 sf-auth-form-side">
+          <div className="sf-auth-card">
+            <span className="sf-auth-eyebrow">Welcome back</span>
+            <h2>Log in to SocialFeed</h2>
+            <p className="sf-auth-lead">
+              Enter your details to continue your conversations.
+            </p>
 
             <form onSubmit={handleSubmit}>
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Email</label>
+              <AuthField
+                label="Email"
+                type="email"
+                placeholder="you@gmail.com"
+                value={data.email}
+                onChange={(e) => setData({ ...data, email: e.target.value })}
+                required
+              />
 
-                <div className="input-group">
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="you@gmail.com"
-                    value={data.email}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        email: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-              </div>
+              <AuthField
+                label="Password"
+                type="password"
+                placeholder="Password"
+                value={data.password}
+                onChange={(e) =>
+                  setData({ ...data, password: e.target.value })
+                }
+                required
+              />
 
-              <div className="mb-4">
-                <label className="form-label fw-semibold">Password</label>
-
-                <div className="input-group">
-                  <input
-                    type="password"
-                    className="form-control"
-                    placeholder="Password"
-                    value={data.password}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        password: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-              </div>
-
-              <button className="btn btn-primary w-100 py-2 fw-semibold">
-                Login
+              <button type="submit" className="sf-auth-submit">
+                Log in
               </button>
             </form>
 
-            <p className="text-center mt-4 mb-0">
-              Don't have an account?{" "}
-              <a href="/signup" className="text-decoration-none">
-                Sign Up
-              </a>
+            <p className="sf-auth-switch">
+              Don't have an account? <Link to="/signup">Sign up</Link>
             </p>
           </div>
         </div>

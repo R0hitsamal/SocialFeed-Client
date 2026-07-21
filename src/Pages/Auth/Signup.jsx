@@ -1,6 +1,9 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import AuthBrandPanel from "../../Components/Auth/Authbrandpanel";
+import AuthField from "../../Components/Auth/Authfield";
+// import "../../Components/Auth/auth.css";
 
 const Signup = () => {
   const [data, setData] = useState({
@@ -9,15 +12,15 @@ const Signup = () => {
     password: "",
   });
   const navigate = useNavigate();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const res = await axios.post(
         "http://localhost:5000/api/user/signup",
         data,
       );
-      localStorage.setItem("userInfo", JSON.stringify(res.data.data))
+      localStorage.setItem("userInfo", JSON.stringify(res.data.data));
       alert(res.data.message);
       setData({
         name: "",
@@ -31,94 +34,62 @@ const Signup = () => {
   };
 
   return (
-    <div
-      className="container-fluid vh-100 d-flex justify-content-center align-items-center"
-      style={{
-        background: "linear-gradient(135deg,#EEF2FF,#F8FAFC)",
-      }}
-    >
-      <div className="row w-100 justify-content-center">
-        <div className="col-lg-4 col-md-6 col-sm-10">
-          <div className="card shadow-lg border-0 rounded-4 p-4">
-            <div className="text-center mb-4">
-              <i className="bi bi-people-fill fs-1 text-primary"></i>
+    <div className="sf-auth">
+      <div className="row g-0 sf-auth-row">
+        <AuthBrandPanel
+          title="Your people are already here."
+          subtitle="Create an account and start a conversation in seconds — no waiting, no setup, just hello."
+          highlights={[
+            "Free to join, always",
+            "Group chats in one tap",
+            "Your data, kept private",
+          ]}
+        />
 
-              <h2 className="fw-bold mt-2">Create Account</h2>
-
-              <p className="text-muted">Join SocialFeed today</p>
-            </div>
+        <div className="col-lg-6 sf-auth-form-side">
+          <div className="sf-auth-card">
+            <span className="sf-auth-eyebrow">Join SocialFeed</span>
+            <h2>Create your account</h2>
+            <p className="sf-auth-lead">
+              It takes less than a minute to get started.
+            </p>
 
             <form onSubmit={handleSubmit}>
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Full Name</label>
+              <AuthField
+                label="Full name"
+                placeholder="Rohit Kumar"
+                value={data.name}
+                onChange={(e) => setData({ ...data, name: e.target.value })}
+                required
+              />
 
-                <div className="input-group">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Rohit Kumar"
-                    value={data.name}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        name: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-              </div>
+              <AuthField
+                label="Email"
+                type="email"
+                placeholder="you@gmail.com"
+                value={data.email}
+                onChange={(e) => setData({ ...data, email: e.target.value })}
+                required
+              />
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Email</label>
+              <AuthField
+                label="Password"
+                type="password"
+                placeholder="Password"
+                value={data.password}
+                onChange={(e) =>
+                  setData({ ...data, password: e.target.value })
+                }
+                required
+              />
 
-                <div className="input-group">
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="you@gmail.com"
-                    value={data.email}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        email: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="form-label fw-semibold">Password</label>
-
-                <div className="input-group">
-                  <input
-                    type="password"
-                    className="form-control"
-                    placeholder="Password"
-                    value={data.password}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        password: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-              </div>
-
-              <button className="btn btn-success w-100 py-2 fw-semibold">
-                Create Account
+              <button type="submit" className="sf-auth-submit">
+                Create account
               </button>
             </form>
 
-            <p className="text-center mt-4 mb-0">
-              Already have an account?{" "}
-              <a href="/login" className="text-decoration-none">
-                Login
-              </a>
+            <p className="sf-auth-switch">
+              Already have an account? <Link to="/login">Log in</Link>
             </p>
           </div>
         </div>
