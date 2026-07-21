@@ -2,7 +2,7 @@ import Navbar from "../../Components/Home/Navbar";
 import Hero from "../../Components/Home/Hero";
 import FeatureSteps from "../../Components/Home/FeatureSteps";
 import StatsBand from "../../Components/Home/StatBand";
-import CTASection from "../../Components/Home/Ctasection";
+import CTASection from "../../Components/Home/CtaSection";
 import Footer from "../../Components/Home/Footer";
 // import "../../Components/Home/home.css";
 
